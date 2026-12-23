@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dillo's Dilemma | Josh Brading</title>
+<meta name="description" content="Josh Brading was Lead Programmer on Dillo's Dilemma, a physics platformer made in Unreal Engine.">
+<link rel="icon" href="img/josh.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a href="index.html"><img src="img/josh.jpg" alt="Josh Brading" width="240" height="240"></a>
+<input type="checkbox" id="menu"><label for="menu">Menu</label>
+<nav>
+<a href="index.html">Programming</a>
+<a href="art.html">3D Work</a>
+<a href="links.html" class="small">Links</a>
+<a href="contact.html" class="small">Contact</a>
+</nav>
+</header>
+
+<main>
+<h1>Dillo's Dilemma</h1>
+<div class="row">
+<div class="c10">
+<p><b>Dillo's Dilemma</b> is a graduate capstone project from the University of Central Florida's Florida Interactive Entertainment Academy (UCF FIEA). A team of 18 graduate students built it in <b>Unreal Engine</b> over two semesters. I was the <b>Lead Programmer</b>. I oversaw the core systems and tools, and coordinated the engineers.</p>
+<p>The game is a physics platformer about <b>Dillo</b>, an armadillo who rolls into invading rats to rescue his family. The rats hold forts. Players place pinball-style objects called Blinkos around each fort to keep Dillo's speed up and clear out the rats. Between forts, Dillo explores an overworld with secrets and collectibles.</p>
+<iframe src="https://store.steampowered.com/widget/3667070/" title="Dillo's Dilemma on Steam" style="height:190px;aspect-ratio:auto;margin-top:34px"></iframe>
+</div>
+<div class="c2">
+<h3>What I worked on</h3>
+<ul>
+<li>Jenkins integration</li>
+<li>SteamPipe</li>
+<li>Build mode, the level editor for players</li>
+<li>Network multiplayer</li>
+<li>Blinko physics</li>
+<li>Spline bridging tool</li>
+<li>Developer menu</li>
+</ul>
+</div>
+</div>
+<hr>
+<div class="row">
+<div class="c6">
+<video src="video/dillo-multiplayer.mp4" poster="video/dillo-multiplayer.jpg" autoplay muted loop playsinline controls></video>
+<p>Two players in a networked game.</p>
+</div>
+<div class="c6">
+<h2>Network multiplayer</h2>
+<p>I designed and wrote our networking. It uses a <b>client-host model</b>, where one player is the server. I networked the <b>player controller</b> and <b>inventory system</b> with Unreal Engine's <b>client-server RPCs</b>. I also integrated <b>Steam Sockets</b> so players can connect to each other without port forwarding.</p>
+</div>
+</div>
+<hr>
+<div class="row">
+<div class="c6">
+<video src="video/dillo-build-mode.mp4" poster="video/dillo-build-mode.jpg" autoplay muted loop playsinline controls></video>
+</div>
+<div class="c6">
+<h2>Build mode</h2>
+<p>Build mode is the planning stage. When a player enters a fort, the game explains how to beat it and then opens build mode, where the player places Blinkos around the map.</p>
+</div>
+</div>
+<hr>
+<div class="row">
+<div class="c6">
+<video src="video/dillo-bumper.mp4" poster="video/dillo-bumper.jpg" autoplay muted loop playsinline controls></video>
+<p>A Bumper Blinko pushing the player relative to its own plane.</p>
+</div>
+<div class="c6">
+<h2>Blinko physics</h2>
+<p>I worked with the tech design team on the math for how Blinkos apply force. I wrote the <b>Bumper Blinko</b>, which pushes the player horizontally along the bumper's local axis.</p>
+<p>I also made a <b>force curve</b> that designers can adjust. They set a minimum and maximum force, and the force scales with how many Blinkos the player has hit recently.</p>
+<div class="split">
+<div><video src="video/dillo-force-curve.mp4" poster="video/dillo-force-curve.jpg" autoplay muted loop playsinline controls></video>
+<p>The force changing along the curve.</p></div>
+<div><img src="img/blinko-force-curve.jpg" alt="Force curve graph in the Unreal editor" loading="lazy">
+<p class="cap">The Blinko force curve.</p></div>
+</div>
+</div>
+</div>
+<hr>
+<div class="row middle">
+<div class="c6">
+<video src="video/dillo-spline-bridge.mp4" poster="video/dillo-spline-bridge.jpg" autoplay muted loop playsinline controls></video>
+<p>Making a bridge with wooden planks and smooth collision.</p>
+</div>
+<div class="c6">
+<h2>Spline bridging tool</h2>
+<p>This is a Blueprint tool for making bridges and paths. It places instanced actors along an Unreal Engine spline. It can also generate smooth collision from <b>spline mesh components</b>.</p>
+</div>
+</div>
+<hr>
+<div class="row">
+<div class="c6">
+<video src="video/dillo-dev-menu.mp4" poster="video/dillo-dev-menu.jpg" autoplay muted loop playsinline controls></video>
+</div>
+<div class="c6">
+<h2>Developer menu</h2>
+<p>The developer menu opens in the game. It can:</p>
+<ul>
+<li>Pause and resume gameplay</li>
+<li>Reset player position</li>
+<li>Reload the current map</li>
+<li>Load any map from a list generated at runtime</li>
+<li>Draw projectile paths</li>
+<li>Teleport to points, filtered by map</li>
+<li>Save local teleport points</li>
+</ul>
+</div>
+</div>
+</main>
+</body>
+</html>

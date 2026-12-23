@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D Game Engine | Josh Brading</title>
+<meta name="description" content="GF2D, a 2D game engine written in C with SDL2, and how its lighting system was built.">
+<link rel="icon" href="img/josh.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a href="index.html"><img src="img/josh.jpg" alt="Josh Brading" width="240" height="240"></a>
+<input type="checkbox" id="menu"><label for="menu">Menu</label>
+<nav>
+<a href="index.html">Programming</a>
+<a href="art.html">3D Work</a>
+<a href="links.html" class="small">Links</a>
+<a href="contact.html" class="small">Contact</a>
+</nav>
+</header>
+
+<main>
+<h1>2D Game Engine (GF2D)</h1>
+<p style="margin:-8px 0 34px">GF2D is a single-threaded 2D game engine written in C. It uses Simple DirectMedia Layer (SDL2) for input, audio, images, text and rendering.</p>
+<div class="row center">
+<div class="c6">
+<a class="button" href="https://github.com/JoshBrading/2D-Game-Engine/tree/final">View on GitHub</a>
+</div>
+<div class="c6">
+<a class="button" href="https://joshbrading.notion.site/3dcdd6d443284b72b64d2a543741b570?v=94ff71d654b143aa9df054b63ffc347f">Kanban (Notion)</a>
+</div>
+</div>
+<div class="row middle">
+<div class="c8">
+<video src="video/gf2d.mp4" poster="video/gf2d.jpg" autoplay muted loop playsinline controls></video>
+</div>
+<div class="c4">
+<p>Features:</p>
+<ul>
+<li>Menu system</li>
+<li>Entity system</li>
+<li>Lighting system</li>
+<li>AABB collision system</li>
+<li>Collision bucketing</li>
+<li>Level transitions with no loading break</li>
+<li>Content editor</li>
+<li>SDL2 *</li>
+<li>Rendering system *</li>
+</ul>
+<p><em>* I did not work on these parts.</em></p>
+</div>
+</div>
+<hr>
+<h2>About GF2D</h2>
+<p>I made this in 2022 for my 2D Game Engine Development class at the New Jersey Institute of Technology. It took about 4 months.</p>
+<p>I started from the <a href="https://github.com/JoshBrading/gameframework2d/tree/9fdaaa5168b99ce14d43fd5924619655ed9a23d3">Game Framework 2D (commit 9fdaaa5168)</a> project. I added the entity, collision, lighting, menu and audio systems, and a content editor.</p>
+<p>The project is finished. I think it is some of the best work from my undergrad.</p>
+<hr>
+<h1 class="left" style="margin-bottom:26px">Challenges</h1>
+<h2>Developing a 2D lighting system</h2>
+<h3><em>Iteration 1</em></h3>
+<p class="in">The 2D lighting system was one of the hardest parts of this project. I researched the topic first, but mostly tried to write my own versions of the techniques I found.</p>
+<p class="in">My first method cast rays from the player's position to the vertices of every scenery and entity bounding box in the world. This seemed like a great idea until I had to render the lights.</p>
+<p class="in">The vertices are stored in no particular order, and rendering needs them in order. Sorting them all did not make much sense.</p>
+<p class="in">The method failed for rendering light, but it worked well for finding the player's line of sight.</p>
+<h3><em>Iteration 2</em></h3>
+<p class="in">My second method cast a ray from the player to each pixel on the border of the window.</p>
+<p class="in">This was slow, so I spaced the border positions out to cast fewer rays. The code loops over the border positions and stores the point each ray hits. It then draws a triangle from the light's origin to each pair of neighboring points.</p>
+<p class="in">This was cleaner than iteration 1 but less accurate, because the rays aim at border positions instead of at entities or scenery. The light jitters slightly when the player moves slowly around corners.</p>
+<div class="row">
+<div class="c6">
+<div style="padding:34px 4% 0"><img src="img/light-iteration-2.jpg" alt="Lit area with missing triangles" loading="lazy"><p class="cap">Iteration 2. Note the gaps in the lighting.</p><br><img src="img/light-iteration-2-debug.jpg" alt="Debug lines over the lit area" loading="lazy"><p class="cap">Iteration 2 debug view. Note the calculated errors (red).</p></div>
+</div>
+<div class="c6">
+<h3 style="margin-top:34px">Code sample of <em>iteration 2</em></h3>
+<pre>// Insert origin to complete triangle
+
+for (int i = 0; i &lt; light_data.vertex_count - 1; i++)
+{
+	SDL_Vertex tri[3]; // Create a triangle
+ 
+	// Set first vertex to light source origin
+	tri[0].position.x = origin.x; 
+	tri[0].position.y = origin.y;
+
+	// Set light color
+	tri[0].color.r = 200;
+	tri[0].color.g = 200;
+	tri[0].color.b = 28;
+	tri[0].color.a = 25;
+
+	// Set 2nd and 3rd vertices to border pixel positions
+	tri[1] = light_data.verts[i];
+	tri[2] = light_data.verts[i + 1];
+
+	// Render
+	SDL_RenderGeometry( gf2d_graphics_get_renderer(), NULL, tri, 3, NULL, 0 );
+}</pre>
+</div>
+</div>
+<p class="in">The main problem with this version is the gaps where triangles are missing. Two things caused them: how I stored the vertex data, and a small piece of code I wrote to work around that.</p>
+<p class="in">The list holds every vertex in clockwise order. When its length is not divisible by 3, some vertices get linked in the wrong order. These are the red lines in the image that do not follow the green and purple lines.</p>
+<p class="in">I tried checking the distance between two vertices. If they were too far apart, I skipped that triangle, or skipped the vertex that seemed out of place and linked to the next one. This removed the large triangles that should not have been there. It also removed triangles I needed, where neighboring vertices are meant to be far apart. That happens when one ray hits the corner of an entity and the next ray hits scenery behind it.</p>
+<h3><em>Iteration 3</em></h3>
+<p class="in">The final version is a rewrite of iteration 2. It renders the top, left, right and bottom triangles separately, so vertices from different sides never mix. <code>light_draw</code> now resets the vertex list after drawing, which allows several draw passes. After these changes the lighting works as I wanted, and the performance cost is negligible.</p>
+<div class="row" style="margin-top:34px">
+<div class="c6">
+<div style="padding:0 4%"><img src="img/light-iteration-3.jpg" alt="Lighting with no gaps" loading="lazy"><p class="cap">Iteration 3. The lights work!</p></div>
+</div>
+<div class="c6">
+<div style="padding:0 4%"><img src="img/light-iteration-3-debug.jpg" alt="Debug lines for the final lighting system" loading="lazy"><p class="cap">Iteration 3 debug view.</p></div>
+</div>
+</div>
+<h3>Code samples of <em>iteration 3</em></h3>
+<div class="row">
+<div class="c6">
+<pre>void light_update()
+{
+  Entity *player = entity_manager_get_player();
+  if (!player) return;
+  
+  float x_space = g_screen_width / 200;  //	Accuracy of lighting
+  float y_space = g_screen_height / 100; //
+  
+  for (float x = 0; x &lt;= g_screen_width; x+= x_space)
+  {
+  	light_calculate( player-&gt;position, vector2d( x, 0 ) );
+  }
+  light_draw( player-&gt;position );
+  
+  for (float y = 0; y &lt;= g_screen_height; y+= y_space)
+  {
+  	light_calculate( player-&gt;position, vector2d( 0, y ) );
+  }
+  light_draw( player-&gt;position );
+
+  for (float x = g_screen_width; x &gt;= 0; x-= x_space)
+  {
+  	light_calculate( player-&gt;position, vector2d( x, g_screen_height ) );
+  }
+  light_draw( player-&gt;position );
+  
+  for (float y = g_screen_height; y &gt;= 0; y -= y_space)
+  {
+  	light_calculate( player-&gt;position, vector2d( g_screen_width, y ) );
+  }
+  light_draw( player-&gt;position );
+}</pre>
+</div>
+<div class="c6">
+<pre>void light_calculate(Vector2D pos, Vector2D target)
+{
+	if (light_data.vertex_count &gt;= 1024) return;
+ 
+	HitObj hit; // Create a HitObj for collision detection
+
+	hit = raycast_between(pos, target, 9999, NULL, NULL);
+ 
+	if ( !hit.entity && !hit.static_entity ) return; // If we hit nothing, return
+ 
+	if ( hit.position.x &lt; 0 || hit.position.y &lt; 0 ) // If out of bounds, set position and return
+	{
+		
+		light_data.verts[light_data.vertex_count].position.x = target.x;
+		light_data.verts[light_data.vertex_count].position.y = target.y;
+  
+		light_data.verts[light_data.vertex_count].color.r = 255; // Set color
+		light_data.verts[light_data.vertex_count].color.g = 255;
+		light_data.verts[light_data.vertex_count].color.b = 255;
+		light_data.verts[light_data.vertex_count].color.a = 255;
+
+		light_data.vertex_count++;
+		return;
+	}
+	light_data.verts[light_data.vertex_count].position.x = hit.position.x;
+	light_data.verts[light_data.vertex_count].position.y = hit.position.y;
+ 
+	light_data.verts[light_data.vertex_count].color.r = 255; // Set color
+	light_data.verts[light_data.vertex_count].color.g = 255;
+	light_data.verts[light_data.vertex_count].color.b = 255;
+	light_data.verts[light_data.vertex_count].color.a = 255;
+
+
+	light_data.vertex_count++;
+	return;
+
+}</pre>
+</div>
+</div>
+<h3 style="margin-top:48px"><em>Iterations 4 and beyond</em></h3>
+<p class="in">The next step would be light falloff. I would turn the lighting data into a texture and use a gradient map to blend between a lit and an unlit background. I would also cache the lighting and skip updates when nothing has changed.</p>
+<p class="center" style="margin-top:34px"><a class="button" href="https://github.com/JoshBrading/gameframework2d/blob/final/src/g_light.c">Final lighting code</a></p>
+<hr>
+<div class="icons">
+<a href="https://github.com/JoshBrading/" aria-label="GitHub"><svg viewBox="16 16 32 32" aria-hidden="true"><path d="M32,16c-8.8,0-16,7.2-16,16c0,7.1,4.6,13.1,10.9,15.2 c0.8,0.1,1.1-0.3,1.1-0.8c0-0.4,0-1.4,0-2.7c-4.5,1-5.4-2.1-5.4-2.1c-0.7-1.8-1.8-2.3-1.8-2.3c-1.5-1,0.1-1,0.1-1 c1.6,0.1,2.5,1.6,2.5,1.6c1.4,2.4,3.7,1.7,4.7,1.3c0.1-1,0.6-1.7,1-2.1c-3.6-0.4-7.3-1.8-7.3-7.9c0-1.7,0.6-3.2,1.6-4.3 c-0.2-0.4-0.7-2,0.2-4.2c0,0,1.3-0.4,4.4,1.6c1.3-0.4,2.6-0.5,4-0.5c1.4,0,2.7,0.2,4,0.5c3.1-2.1,4.4-1.6,4.4-1.6 c0.9,2.2,0.3,3.8,0.2,4.2c1,1.1,1.6,2.5,1.6,4.3c0,6.1-3.7,7.5-7.3,7.9c0.6,0.5,1.1,1.5,1.1,3c0,2.1,0,3.9,0,4.4 c0,0.4,0.3,0.9,1.1,0.8C43.4,45.1,48,39.1,48,32C48,23.2,40.8,16,32,16z"/></svg></a>
+<a href="https://www.linkedin.com/in/joshbrading/" aria-label="LinkedIn"><svg viewBox="18 16 30 30" aria-hidden="true"><path d="M20.4,44h5.4V26.6h-5.4V44z M23.1,18c-1.7,0-3.1,1.4-3.1,3.1c0,1.7,1.4,3.1,3.1,3.1 c1.7,0,3.1-1.4,3.1-3.1C26.2,19.4,24.8,18,23.1,18z M39.5,26.2c-2.6,0-4.4,1.4-5.1,2.8h-0.1v-2.4h-5.2V44h5.4v-8.6 c0-2.3,0.4-4.5,3.2-4.5c2.8,0,2.8,2.6,2.8,4.6V44H46v-9.5C46,29.8,45,26.2,39.5,26.2z"/></svg></a>
+</div>
+</main>
+</body>
+</html>

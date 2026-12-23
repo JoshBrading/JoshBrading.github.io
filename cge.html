@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Game Engine | Josh Brading</title>
+<meta name="description" content="A C++ game engine with its own RTTI, heap allocator and JSON scripting.">
+<link rel="icon" href="img/josh.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a href="index.html"><img src="img/josh.jpg" alt="Josh Brading" width="240" height="240"></a>
+<input type="checkbox" id="menu"><label for="menu">Menu</label>
+<nav>
+<a href="index.html">Programming</a>
+<a href="art.html">3D Work</a>
+<a href="links.html" class="small">Links</a>
+<a href="contact.html" class="small">Contact</a>
+</nav>
+</header>
+
+<main>
+<h1>Custom Game Engine</h1>
+<div class="row" style="margin-left:8.5%;margin-right:8.5%">
+<div class="c7">
+<p>I wrote this engine in C++, on my own, during one semester at UCF's Florida Interactive Entertainment Academy (FIEA).</p>
+<p>After I finished the engine, three other developers and I used it to recreate the gameplay of Rounds, a roguelike 1v1 shooter. We built player movement, shooting, health, damage and the ability cards.</p>
+</div>
+<div class="c5">
+<p><b>Technical details</b></p>
+<ul>
+<li>Resizable variable-type containers (Datum)</li>
+<li>Run-time type information (RTTI)</li>
+<li>A service manager</li>
+<li>A heap memory allocator (Memory Service)</li>
+<li>A factory service to register and create user-defined types</li>
+<li>JSON serialization into C++ objects, and JSON-based scripting</li>
+<li>Box2D for physics</li>
+<li>Raylib (RLGL) for rendering</li>
+</ul>
+</div>
+</div>
+<h1 style="margin-top:82px">Making a game on a custom engine</h1>
+<div class="row bottom">
+<div class="c7">
+<iframe src="https://www.youtube.com/embed/vJ92zvjNq-Y?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=vJ92zvjNq-Y" title="Rounds remade on the Custom Game Engine" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div>
+<div class="c5">
+<h3>Recreating Rounds</h3>
+<p>We wrapped Box2D in a <b>Physics Service</b> that handles collision and simulation. We wrapped Raylib in a <b>Render Service</b> that draws sprites and manages the window. When the game needed something the engine lacked, we either extended the engine or worked around it, depending on the deadline.</p>
+</div>
+</div>
+</main>
+</body>
+</html>

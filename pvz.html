@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plants Vs Zombies 68k | Josh Brading</title>
+<meta name="description" content="A partial clone of Plants vs. Zombies written entirely in 68k assembly.">
+<link rel="icon" href="img/josh.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a href="index.html"><img src="img/josh.jpg" alt="Josh Brading" width="240" height="240"></a>
+<input type="checkbox" id="menu"><label for="menu">Menu</label>
+<nav>
+<a href="index.html">Programming</a>
+<a href="art.html">3D Work</a>
+<a href="links.html" class="small">Links</a>
+<a href="contact.html" class="small">Contact</a>
+</nav>
+</header>
+
+<main>
+<h1>Plants Vs Zombies in 68k</h1>
+<div class="row">
+<div class="c6">
+<video src="video/pvz.mp4" poster="video/pvz.jpg" autoplay muted loop playsinline controls></video>
+</div>
+<div class="c6">
+<p>This is a partial clone of Plants vs. Zombies, written entirely in 68k assembly. It uses no game engine or external libraries.</p>
+<ul>
+<li>Plants and zombies on a grid</li>
+<li>Bitmap renderer that takes 38 cycles per pixel and draws just over 15k pixels at 15fps</li>
+<li>Its own game loop</li>
+<li>Fixed-point math for physics</li>
+<li>Memory, input and sprites managed by hand</li>
+</ul>
+<p style="margin-top:34px"><a class="button" href="https://github.com/JoshBrading/PlantsVsZombiesIn68K">GitHub</a></p>
+</div>
+</div>
+</main>
+</body>
+</html>
